@@ -1,5 +1,4 @@
-git-edit-index
-==============
+# git-edit-index
 
 [![Build Status](https://github.com/s3rvac/git-edit-index/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/s3rvac/git-edit-index/actions/workflows/tests.yml?query=branch%3Amaster)
 [![Coverage Status](https://coveralls.io/repos/github/s3rvac/git-edit-index/badge.svg?branch=master)](https://coveralls.io/github/s3rvac/git-edit-index?branch=master)
@@ -28,8 +27,7 @@ To stage (add) the first two files, simply change the text to
 You can also unstage (`reset`) files, add only parts of files (`add -p`), or
 delete files (`rm`).
 
-Requirements
-------------
+## Requirements
 
 The script requires Python 2.7 or Python >= 3.9. Both CPython and PyPy
 implementations are supported.
@@ -37,8 +35,7 @@ implementations are supported.
 Note: The script might work even in older Python 3 releases, but this is not
 guaranteed.
 
-Installation
-------------
+## Installation
 
 Either install the script from [Python Package
 Index](https://pypi.python.org/pypi/git-edit-index) (PyPI) with
@@ -52,8 +49,7 @@ or install it manually by performing the following two steps:
   script to a directory that is in your `$PATH`.
 * Ensure that the script is executable (`chmod a+x git-edit-index`).
 
-Usage
------
+## Usage
 
 Run `git edit-index` to display an editor with the current index. In it, you
 can stage or unstage files from the index simply by changing their status:
@@ -84,8 +80,7 @@ The status is case-insensitive, e.g. both `A` and `a` stage the given file
 As with `git status`, ignored files aren't being shown by default,
 instead the flag `--ignored` has to be set.
 
-Selecting an Editor
--------------------
+## Selecting an Editor
 
 The editor can be specified either by setting
 [core.editor](http://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration#Basic-Client-Configuration)
@@ -101,8 +96,7 @@ your shell:
 See the VARIABLES section in the [manual pages for
 `git-var`](http://git-scm.com/docs/git-var) for the used order of preference.
 
-Using an Alias
---------------
+## Using an Alias
 
 Of course, instead of typing `git edit-index`, you can setup a [git
 alias](https://git-scm.com/book/tr/v2/Git-Basics-Git-Aliases):
@@ -111,8 +105,7 @@ alias](https://git-scm.com/book/tr/v2/Git-Basics-Git-Aliases):
 
 Then, all you have to do is to type <code>git ei</code>.
 
-Configuration Options
----------------------
+## Configuration Options
 
 The command supports the following configuration options via [Git's
 configuration
@@ -131,8 +124,7 @@ deleted). Possible values:
 
 Default: **ask**.
 
-Limitations
------------
+## Limitations
 
 * Only the following statuses are currently supported:
 
@@ -150,8 +142,7 @@ Limitations
   [#8](https://github.com/s3rvac/git-edit-index/issues/8)) is currently not
   supported.
 
-Development
------------
+## Development
 
 To run tests, install [pytest](https://docs.pytest.org/) and run
 ```
@@ -162,8 +153,7 @@ To perform linting checks, install [flake8](https://flake8.pycqa.org/) and run
 make lint
 ```
 
-License
--------
+## License
 
 Copyright (c) 2015 Petr Zemek (s3rvac@petrzemek.net) and contributors.
 
