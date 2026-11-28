@@ -4,7 +4,7 @@ Changelog
 dev
 ---
 
-* DEL: Dropped official support for Python 3.7 and 3.8 as [they are
+* DEL: Dropped official support for Python 3.7 through 3.10 as [they are
   EOL](https://devguide.python.org/versions/).
 
 0.7 (2022-07-11)
