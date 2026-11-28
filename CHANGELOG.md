@@ -16,6 +16,8 @@ dev
   of [flake8](https://flake8.pycqa.org/).
 * INT: Added a `format` task (`uv run poe format`) that formats the code via
   [ruff](https://docs.astral.sh/ruff/).
+* INT: Added a `build` task (`uv run poe build`) that runs checks and builds
+  the sdist and wheel into `dist/`.
 
 0.7 (2022-07-11)
 ----------------

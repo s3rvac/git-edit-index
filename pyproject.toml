@@ -91,6 +91,10 @@ cmd = "pytest"
 help = "Run tests and obtain test coverage"
 cmd = "pytest --cov=git_edit_index --cov-report=term --cov-report=html:coverage/html"
 
+[tool.poe.tasks.build]
+help = "Run checks and build the sdist and wheel into dist/"
+sequence = ["lint", "tests", "clean", { cmd = "uv build" }]
+
 [tool.poe.tasks.clean]
 help = "Remove all generated files"
 shell = """
