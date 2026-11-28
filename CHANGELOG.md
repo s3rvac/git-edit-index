@@ -1,8 +1,8 @@
 Changelog
 =========
 
-dev
----
+0.8 (2026-11-28)
+----------------
 
 * DEL: Dropped support for Python 2.7 as [it is
   EOL](https://devguide.python.org/versions/).
