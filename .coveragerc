@@ -7,8 +7,5 @@ exclude_lines =
     # Code that is run only when a script is executed directly.
     if __name__ == .__main__.:
 
-    # Import errors.
-    except ImportError:
-
 [run]
 relative_files = True

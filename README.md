@@ -29,8 +29,8 @@ delete files (`rm`).
 
 ## Requirements
 
-The script requires Python 2.7 or Python >= 3.11. Both CPython and PyPy
-implementations are supported.
+The script requires Python >= 3.11. Both CPython and PyPy implementations are
+supported.
 
 Note: The script might work even in older Python 3 releases, but this is not
 guaranteed.

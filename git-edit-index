@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 # A git command that opens an editor to stage or unstage files.
 #
@@ -39,16 +39,9 @@ import subprocess
 import sys
 import tempfile
 
-# In Python 2.x, we have to use raw_input() instead of input() because the
-# latter evaluates the entered string while the former just returns it. In
-# Python 3.x, raw_input() was renamed to input() and the evaluating version was
-# removed.
-try:
-    from __builtin__ import raw_input as input
-except ImportError:
-    # Import input() even in Python 3.x to make the mocking of
-    # 'git_edit_index.input' in unit tests working.
-    from builtins import input
+# Import input() explicitly to make the mocking of 'git_edit_index.input' in
+# unit tests working.
+from builtins import input
 
 
 __version__ = '0.7'
@@ -202,11 +195,7 @@ def edit_index(index):
         # Due to file locking on Windows, we need to write the index and close
         # the temporary file before we open the editor. Otherwise, the editor
         # would not be able to read or change the file.
-        #
-        # In Python 2.7, os.fdopen() does not support passing 'mode' as a
-        # keyword argument (see #3), so we have to pass it as a positional
-        # argument.
-        with os.fdopen(tmp_fd, 'w') as f:
+        with os.fdopen(tmp_fd, mode='w') as f:
             f.write(str(index))
         subprocess.call(editor_cmd() + [tmp_path])
         with open(tmp_path, mode='r') as f:

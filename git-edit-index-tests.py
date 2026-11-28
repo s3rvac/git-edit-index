@@ -33,15 +33,8 @@
 import os
 import unittest
 
-try:
-    from cStringIO import StringIO  # Python 2
-except ImportError:
-    from io import StringIO  # Python 3
-
-try:
-    from unittest import mock  # Python 3
-except ImportError:
-    import mock  # Python 2
+from io import StringIO
+from unittest import mock
 
 from git_edit_index import Index
 from git_edit_index import IndexEntry

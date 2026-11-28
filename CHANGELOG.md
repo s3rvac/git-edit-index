@@ -4,6 +4,8 @@ Changelog
 dev
 ---
 
+* DEL: Dropped support for Python 2.7 as [it is
+  EOL](https://devguide.python.org/versions/).
 * DEL: Dropped official support for Python 3.7 through 3.10 as [they are
   EOL](https://devguide.python.org/versions/).
 
