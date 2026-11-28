@@ -1,0 +1,87 @@
+[project]
+name = "git-edit-index"
+dynamic = ["version"]
+description = "A git command that opens an editor to stage or unstage files."
+readme = "README-pypi.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Petr Zemek", email = "s3rvac@petrzemek.net" },
+]
+requires-python = ">=3.11"
+keywords = ["git", "editor", "index", "staging", "unstaging"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Software Development :: Version Control",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/s3rvac/git-edit-index"
+Changelog = "https://github.com/s3rvac/git-edit-index/blob/master/CHANGELOG.md"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "poethepoet>=0.30",
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.8",
+]
+
+[tool.hatch.version]
+# Take the version from `__version__` in the script.
+path = "git-edit-index"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/git-edit-index",
+    "/CHANGELOG.md",
+    "/README.md",
+    "/README-pypi.md",
+    "/LICENSE",
+]
+
+[tool.hatch.build.targets.wheel]
+# The project contains no importable package or module, just a script.
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.shared-scripts]
+"git-edit-index" = "git-edit-index"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F"]
+ignore = ["E501"]
+
+[tool.poe.tasks.lint]
+help = "Check code style with ruff"
+cmd = "ruff check git-edit-index tests/test_git_edit_index.py"
+
+[tool.poe.tasks.tests]
+help = "Run tests"
+cmd = "pytest"
+
+[tool.poe.tasks.tests-coverage]
+help = "Run tests and obtain test coverage"
+cmd = "pytest --cov=git_edit_index --cov-report=term --cov-report=html:coverage/html"
+
+[tool.poe.tasks.clean]
+help = "Remove all generated files"
+shell = """
+find . -path ./.venv -prune -o -name '__pycache__' -exec rm -rf {} +
+find . -path ./.venv -prune -o -name '*.py[co]' -exec rm -f {} +
+rm -rf .coverage coverage build dist .pytest_cache .ruff_cache
+"""

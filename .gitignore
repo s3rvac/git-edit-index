@@ -2,15 +2,16 @@
 __pycache__
 *.py[co]
 
-# Unit tests and coverage reports
+# Unit tests, linting, and coverage reports
 /.coverage
 /coverage
+/.pytest_cache
+/.ruff_cache
 
 # Build and distribution
 /build
 /dist
-/git_edit_index.egg-info
 
 # Virtual environments
+/.venv
 /venv
-/virtualenv

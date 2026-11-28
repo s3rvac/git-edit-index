@@ -39,7 +39,11 @@ guaranteed.
 
 Either install the script from [Python Package
 Index](https://pypi.python.org/pypi/git-edit-index) (PyPI) with
-[pip](http://www.pip-installer.org/):
+[uv](https://docs.astral.sh/uv/):
+
+    $ uv tool install git-edit-index
+
+or with [pip](https://pip.pypa.io/):
 
     $ pip install git-edit-index
 
@@ -144,14 +148,29 @@ Default: **ask**.
 
 ## Development
 
-To run tests, install [pytest](https://docs.pytest.org/) and run
+The project uses [uv](https://docs.astral.sh/uv/) for managing dependencies and
+[Poe the Poet](https://poethepoet.natn.io/) as a task runner. To set up a
+development environment, run
 ```
-make tests
+uv sync
 ```
-To perform linting checks, install [flake8](https://flake8.pycqa.org/) and run
+To run tests, run
 ```
-make lint
+uv run poe tests
 ```
+To run tests and obtain test coverage, run
+```
+uv run poe tests-coverage
+```
+To perform linting checks via [ruff](https://docs.astral.sh/ruff/), run
+```
+uv run poe lint
+```
+To remove all generated files, run
+```
+uv run poe clean
+```
+To list all available tasks, run `uv run poe`.
 
 ## License
 

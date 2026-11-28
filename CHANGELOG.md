@@ -8,6 +8,12 @@ dev
   EOL](https://devguide.python.org/versions/).
 * DEL: Dropped official support for Python 3.7 through 3.10 as [they are
   EOL](https://devguide.python.org/versions/).
+* INT: Switched from `setup.py`, `pip`, and `Makefile` to
+  [uv](https://docs.astral.sh/uv/) and `pyproject.toml` (with
+  [hatchling](https://hatch.pypa.io/) as the build backend). Development tasks
+  are now run via [Poe the Poet](https://poethepoet.natn.io/) (e.g. `uv run poe
+  tests`) and linting is done via [ruff](https://docs.astral.sh/ruff/) instead
+  of [flake8](https://flake8.pycqa.org/).
 
 0.7 (2022-07-11)
 ----------------
