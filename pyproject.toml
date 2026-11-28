@@ -83,6 +83,10 @@ cmd = "ruff check git-edit-index tests/test_git_edit_index.py"
 help = "Format code with ruff"
 cmd = "ruff format git-edit-index tests/test_git_edit_index.py"
 
+[tool.poe.tasks.format-check]
+help = "Check that code is formatted with ruff"
+cmd = "ruff format --check --diff git-edit-index tests/test_git_edit_index.py"
+
 [tool.poe.tasks.tests]
 help = "Run tests"
 cmd = "pytest"
@@ -93,7 +97,7 @@ cmd = "pytest --cov=git_edit_index --cov-report=term --cov-report=html:coverage/
 
 [tool.poe.tasks.build]
 help = "Run checks and build the sdist and wheel into dist/"
-sequence = ["lint", "tests", "clean", { cmd = "uv build" }]
+sequence = ["lint", "format-check", "tests", "clean", { cmd = "uv build" }]
 
 [tool.poe.tasks.clean]
 help = "Remove all generated files"
