@@ -9,9 +9,7 @@ __pycache__
 /.ruff_cache
 
 # Build and distribution
-/build
 /dist
 
 # Virtual environments
 /.venv
-/venv
