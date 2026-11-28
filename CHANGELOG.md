@@ -14,6 +14,8 @@ dev
   are now run via [Poe the Poet](https://poethepoet.natn.io/) (e.g. `uv run poe
   tests`) and linting is done via [ruff](https://docs.astral.sh/ruff/) instead
   of [flake8](https://flake8.pycqa.org/).
+* INT: Added a `format` task (`uv run poe format`) that formats the code via
+  [ruff](https://docs.astral.sh/ruff/).
 
 0.7 (2022-07-11)
 ----------------

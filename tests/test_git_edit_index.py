@@ -87,11 +87,7 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(len(index), 0)
 
     def test_from_text_returns_correct_index_when_there_are_lines(self):
-        index = Index.from_text(
-            'M file1.txt\n'
-            '? file2.txt\n'
-            '! file3.txt\n'
-        )
+        index = Index.from_text('M file1.txt\n? file2.txt\n! file3.txt\n')
 
         self.assertEqual(len(index), 3)
         self.assertEqual(index.entry_for('file1.txt').status, 'M')
@@ -109,11 +105,13 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(str(index), '')
 
     def test_str_returns_correct_representation_when_there_are_entries(self):
-        index = Index([
-            IndexEntry('M', 'file1.txt'),
-            IndexEntry('?', 'file2.txt'),
-            IndexEntry('!', 'file3.txt')
-        ])
+        index = Index(
+            [
+                IndexEntry('M', 'file1.txt'),
+                IndexEntry('?', 'file2.txt'),
+                IndexEntry('!', 'file3.txt'),
+            ]
+        )
 
         # The last entry has to end with a newline. Otherwise, some editors may
         # have problems displaying it.
@@ -278,8 +276,7 @@ class GitStatusTests(unittest.TestCase, WithPatching):
 
         self.assertEqual(status, STATUS)
         self.subprocess.check_output.assert_called_once_with(
-            ['git', 'status', '--porcelain', '-z'],
-            universal_newlines=True
+            ['git', 'status', '--porcelain', '-z'], universal_newlines=True
         )
 
     def test_calls_correct_git_command_with_ignored_files(self):
@@ -291,7 +288,7 @@ class GitStatusTests(unittest.TestCase, WithPatching):
         self.assertEqual(status, STATUS)
         self.subprocess.check_output.assert_called_once_with(
             ['git', 'status', '--porcelain', '-z', '--ignored=traditional'],
-            universal_newlines=True
+            universal_newlines=True,
         )
 
 
@@ -332,9 +329,7 @@ class EditIndexTests(unittest.TestCase, WithPatching):
         self.assertEqual(new_index[0].status, 'A')
         self.assertEqual(new_index[0].file, 'file.txt')
         tmp_f1.write.assert_called_once_with('M file.txt\n')
-        self.subprocess.call.assert_called_once_with(
-            self.editor_cmd() + [tmp_path]
-        )
+        self.subprocess.call.assert_called_once_with(self.editor_cmd() + [tmp_path])
         tmp_f2.read.assert_called_once_with()
         self.os.remove.assert_called_once_with(tmp_path)
 
@@ -350,15 +345,12 @@ class EditorCmdTests(unittest.TestCase, WithPatching):
 
     def test_calls_correct_git_command_and_returns_correct_cmd(self):
         CMD = ['gvim', '-f']
-        self.subprocess.check_output.return_value = '{}\n'.format(
-            ' '.join(CMD)
-        )
+        self.subprocess.check_output.return_value = '{}\n'.format(' '.join(CMD))
 
         cmd = editor_cmd()
 
         self.subprocess.check_output.assert_called_once_with(
-            ['git', 'var', 'GIT_EDITOR'],
-            universal_newlines=True
+            ['git', 'var', 'GIT_EDITOR'], universal_newlines=True
         )
         self.assertEqual(cmd, CMD)
 
@@ -445,9 +437,7 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
         reflect_index_change(orig_entry, new_entry)
 
         self.perform_git_action.assert_called_once_with(
-            ['add', '--patch'],
-            'file.txt',
-            ignore_stdout=False
+            ['add', '--patch'], 'file.txt', ignore_stdout=False
         )
 
     def test_performs_correct_action_when_deleted_file_is_to_be_added(self):
@@ -465,9 +455,7 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
         reflect_index_change(orig_entry, new_entry)
 
         self.perform_git_action.assert_called_once_with(
-            ['add', '--patch'],
-            'file.txt',
-            ignore_stdout=False
+            ['add', '--patch'], 'file.txt', ignore_stdout=False
         )
 
     def test_performs_correct_action_when_modified_staged_file_is_to_be_unstaged(self):
@@ -486,16 +474,16 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
 
         self.perform_git_action.assert_called_once_with('reset', 'file.txt')
 
-    def test_performs_correct_action_when_modified_staged_file_is_to_be_partially_reset(self):
+    def test_performs_correct_action_when_modified_staged_file_is_to_be_partially_reset(
+        self,
+    ):
         orig_entry = IndexEntry('A', 'file.txt')
         new_entry = IndexEntry('P', 'file.txt')
 
         reflect_index_change(orig_entry, new_entry)
 
         self.perform_git_action.assert_called_once_with(
-            ['reset', '--patch'],
-            'file.txt',
-            ignore_stdout=False
+            ['reset', '--patch'], 'file.txt', ignore_stdout=False
         )
 
     def test_performs_correct_action_when_modified_file_is_to_be_reset(self):
@@ -512,10 +500,12 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
 
         reflect_index_change(orig_entry, new_entry)
 
-        self.perform_git_action.assert_has_calls([
-            mock.call('reset', 'file.txt'),
-            mock.call('checkout', 'file.txt', ignore_stderr=True)
-        ])
+        self.perform_git_action.assert_has_calls(
+            [
+                mock.call('reset', 'file.txt'),
+                mock.call('checkout', 'file.txt', ignore_stderr=True),
+            ]
+        )
 
     def test_performs_correct_action_when_deleted_file_is_to_be_reset(self):
         orig_entry = IndexEntry('D', 'file.txt')
@@ -531,9 +521,7 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
 
         reflect_index_change(orig_entry, new_entry)
 
-        self.perform_git_action.assert_called_once_with(
-            ['rm', '--cached'], 'file.txt'
-        )
+        self.perform_git_action.assert_called_once_with(['rm', '--cached'], 'file.txt')
 
 
 class RemoveTests(unittest.TestCase, WithPatching):
@@ -605,7 +593,7 @@ class PerformGitActionTests(unittest.TestCase, WithPatching):
         self.subprocess.call.assert_called_once_with(
             ['git', 'add', '--', os.path.join('/', 'file.txt')],
             stdout=self.subprocess.PIPE,
-            stderr=None
+            stderr=None,
         )
 
     def test_calls_git_with_proper_arguments_when_action_is_compound_command(self):
@@ -616,7 +604,7 @@ class PerformGitActionTests(unittest.TestCase, WithPatching):
         self.subprocess.call.assert_called_once_with(
             ['git', 'rm', '--cached', '--', os.path.join('/', 'file.txt')],
             stdout=self.subprocess.PIPE,
-            stderr=None
+            stderr=None,
         )
 
     def test_does_not_ignore_stdout_when_requested(self):
@@ -627,7 +615,7 @@ class PerformGitActionTests(unittest.TestCase, WithPatching):
         self.subprocess.call.assert_called_once_with(
             ['git', 'add', '--patch', '--', os.path.join('/', 'file.txt')],
             stdout=None,
-            stderr=None
+            stderr=None,
         )
 
     def test_ignores_stderr_when_requested(self):
@@ -638,7 +626,7 @@ class PerformGitActionTests(unittest.TestCase, WithPatching):
         self.subprocess.call.assert_called_once_with(
             ['git', 'checkout', '--', os.path.join('/', 'file.txt')],
             stdout=self.subprocess.PIPE,
-            stderr=self.subprocess.PIPE
+            stderr=self.subprocess.PIPE,
         )
 
 
@@ -653,16 +641,13 @@ class RepositoryPathTests(unittest.TestCase, WithPatching):
 
     def test_calls_correct_git_command_and_returns_correct_path(self):
         REPOSITORY_PATH = '/path/to/repo'
-        self.subprocess.check_output.return_value = '{}\n'.format(
-            REPOSITORY_PATH
-        )
+        self.subprocess.check_output.return_value = '{}\n'.format(REPOSITORY_PATH)
 
         path = repository_path()
 
         self.assertEqual(path, REPOSITORY_PATH)
         self.subprocess.check_output.assert_called_once_with(
-            ['git', 'rev-parse', '--show-toplevel'],
-            universal_newlines=True
+            ['git', 'rev-parse', '--show-toplevel'], universal_newlines=True
         )
 
 
@@ -676,15 +661,12 @@ class ShouldReflectChangesOnEmptyBufferTests(unittest.TestCase, WithPatching):
         self.patch('sys.stderr', self.stderr)
 
         self.value_for_config_option = mock.Mock()
-        self.patch(
-            'git_edit_index.value_for_config_option',
-            self.value_for_config_option
-        )
+        self.patch('git_edit_index.value_for_config_option', self.value_for_config_option)
 
         self.ask_user_whether_reflect_changes_on_empty_buffer = mock.Mock()
         self.patch(
             'git_edit_index.ask_user_whether_reflect_changes_on_empty_buffer',
-            self.ask_user_whether_reflect_changes_on_empty_buffer
+            self.ask_user_whether_reflect_changes_on_empty_buffer,
         )
 
     def test_returns_true_when_config_option_is_set_to_act(self):
@@ -711,7 +693,9 @@ class ShouldReflectChangesOnEmptyBufferTests(unittest.TestCase, WithPatching):
         self.assertTrue(should_reflect_changes_on_empty_buffer())
         self.assertTrue(self.ask_user_whether_reflect_changes_on_empty_buffer.called)
 
-    def test_prints_error_and_exits_when_config_option_is_set_to_unsupported_value(self):
+    def test_prints_error_and_exits_when_config_option_is_set_to_unsupported_value(
+        self,
+    ):
         self.value_for_config_option.return_value = 'xxx'
 
         with self.assertRaises(SystemExit) as cm:
@@ -766,8 +750,7 @@ class ValueForConfigOptionTests(unittest.TestCase, WithPatching):
 
         self.assertEqual(value, 'value')
         self.subprocess.check_output.assert_called_once_with(
-            ['git', 'config', 'section.option'],
-            universal_newlines=True
+            ['git', 'config', 'section.option'], universal_newlines=True
         )
 
     def test_returns_none_when_there_is_no_value_for_option(self):
@@ -800,7 +783,7 @@ class MainTests(unittest.TestCase, WithPatching):
         self.should_reflect_changes_on_empty_buffer = mock.Mock()
         self.patch(
             'git_edit_index.should_reflect_changes_on_empty_buffer',
-            self.should_reflect_changes_on_empty_buffer
+            self.should_reflect_changes_on_empty_buffer,
         )
 
         self.reflect_index_changes = mock.Mock()
@@ -847,7 +830,9 @@ class MainTests(unittest.TestCase, WithPatching):
         self.assertTrue(self.should_reflect_changes_on_empty_buffer.called)
         self.assertTrue(self.reflect_index_changes.called)
 
-    def test_does_not_reflect_changes_when_changes_should_not_be_reflected_on_empty_buffer(self):
+    def test_does_not_reflect_changes_when_changes_should_not_be_reflected_on_empty_buffer(
+        self,
+    ):
         self.current_index.return_value = Index([IndexEntry('M', 'file.txt')])
         self.edit_index.return_value = Index()
         self.should_reflect_changes_on_empty_buffer.return_value = False

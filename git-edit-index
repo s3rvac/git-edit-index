@@ -71,10 +71,7 @@ class Index(list):
         return index
 
     def __repr__(self):
-        return '{}({})'.format(
-            self.__class__.__name__,
-            super(Index, self).__repr__()
-        )
+        return '{}({})'.format(self.__class__.__name__, super(Index, self).__repr__())
 
     def __str__(self):
         # When there are entries, ensure that the resulting string ends with a
@@ -132,11 +129,7 @@ class IndexEntry(object):
         return None
 
     def __repr__(self):
-        return '{}({!r}, {!r})'.format(
-            self.__class__.__name__,
-            self.status,
-            self.file
-        )
+        return '{}({!r}, {!r})'.format(self.__class__.__name__, self.status, self.file)
 
     def __str__(self):
         return '{} {}'.format(self.status, self.file)
@@ -152,10 +145,7 @@ class NoIndexEntry(IndexEntry):
         IndexEntry.__init__(self, status=None, file=file)
 
     def __repr__(self):
-        return '{}({!r})'.format(
-            self.__class__.__name__,
-            self.file
-        )
+        return '{}({!r})'.format(self.__class__.__name__, self.file)
 
     def __str__(self):
         return '- {}'.format(self.file)
@@ -207,8 +197,7 @@ def edit_index(index):
 def editor_cmd():
     """Returns a command to start an editor."""
     editor = subprocess.check_output(
-        ['git', 'var', 'GIT_EDITOR'],
-        universal_newlines=True
+        ['git', 'var', 'GIT_EDITOR'], universal_newlines=True
     )
     # The editor may include parameters (such as 'gvim -f'), so split it to
     # get a complete command.
@@ -261,11 +250,9 @@ def reflect_index_change(orig_entry, new_entry):
     elif new_entry.status == 'P':
         # Do not ignore stdout because --patch needs it to print the hunks.
         if orig_entry.status == 'A':
-            perform_git_action(['reset', '--patch'], new_entry.file,
-                               ignore_stdout=False)
+            perform_git_action(['reset', '--patch'], new_entry.file, ignore_stdout=False)
         elif orig_entry.status in ['D', 'M']:
-            perform_git_action(['add', '--patch'], new_entry.file,
-                               ignore_stdout=False)
+            perform_git_action(['add', '--patch'], new_entry.file, ignore_stdout=False)
 
 
 def full_path_to(file):
@@ -292,16 +279,14 @@ def perform_git_action(action, file, ignore_stdout=True, ignore_stderr=False):
     subprocess.call(
         ['git'] + action + ['--', full_path_to(file)],
         stdout=subprocess.PIPE if ignore_stdout else None,
-        stderr=subprocess.PIPE if ignore_stderr else None
+        stderr=subprocess.PIPE if ignore_stderr else None,
     )
 
 
 def repository_path():
-    """Returns a path to the top-level directory of the repository.
-    """
+    """Returns a path to the top-level directory of the repository."""
     path = subprocess.check_output(
-        ['git', 'rev-parse', '--show-toplevel'],
-        universal_newlines=True
+        ['git', 'rev-parse', '--show-toplevel'], universal_newlines=True
     )
     return path.strip()
 
@@ -333,10 +318,7 @@ def handle_unsupported_config_option_value(option, value):
     unsupported.
     """
     # React in the same way as git reacts when it encounters an invalid value.
-    error_msg = 'error: unsupported config value {!r} for {!r}\n'.format(
-        value,
-        option
-    )
+    error_msg = 'error: unsupported config value {!r} for {!r}\n'.format(value, option)
     sys.stderr.write(error_msg)
     sys.exit(1)
 
@@ -348,8 +330,7 @@ def value_for_config_option(option):
     """
     try:
         value = subprocess.check_output(
-            ['git', 'config', option],
-            universal_newlines=True
+            ['git', 'config', option], universal_newlines=True
         )
         return value.strip()
     except subprocess.CalledProcessError:
@@ -361,14 +342,14 @@ def value_for_config_option(option):
 def parse_args(argv):
     """Parses the given argument list."""
     parser = argparse.ArgumentParser(
-        description=("""
+        description=(
+            """
             Opens an editor to stage or unstage files in a git repository.
-        """)
+        """
+        )
     )
     parser.add_argument(
-        '-V', '--version',
-        action='version',
-        version='%(prog)s {}'.format(__version__)
+        '-V', '--version', action='version', version='%(prog)s {}'.format(__version__)
     )
     parser.add_argument(
         '--ignored',
@@ -376,7 +357,7 @@ def parse_args(argv):
         dest='ignored',
         const='traditional',
         choices=('traditional', 'no', 'matching'),
-        help='show ignored files as well'
+        help='show ignored files as well',
     )
     return parser.parse_args(argv)
 

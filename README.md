@@ -166,6 +166,10 @@ To perform linting checks via [ruff](https://docs.astral.sh/ruff/), run
 ```
 uv run poe lint
 ```
+To format the code via [ruff](https://docs.astral.sh/ruff/), run
+```
+uv run poe format
+```
 To remove all generated files, run
 ```
 uv run poe clean

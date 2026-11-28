@@ -65,13 +65,23 @@ bypass-selection = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.ruff]
+line-length = 90
+
 [tool.ruff.lint]
 select = ["E", "W", "F"]
 ignore = ["E501"]
 
+[tool.ruff.format]
+quote-style = "single"
+
 [tool.poe.tasks.lint]
 help = "Check code style with ruff"
 cmd = "ruff check git-edit-index tests/test_git_edit_index.py"
+
+[tool.poe.tasks.format]
+help = "Format code with ruff"
+cmd = "ruff format git-edit-index tests/test_git_edit_index.py"
 
 [tool.poe.tasks.tests]
 help = "Run tests"
