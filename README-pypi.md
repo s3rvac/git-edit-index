@@ -20,7 +20,7 @@ A another/path/to/file2
 M yet/another/path/to/file3
 ```
 
-The supported statuses are `M`, `A`, `D`, and `?`. They allow you to not only
+The supported statuses are `M`, `A`, `D`, `?`, `!`, and `P`. They allow you to not only
 stage files but also unstage them, delete them, or revert changes done to them
 since the last commit.
 

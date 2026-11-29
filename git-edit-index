@@ -40,7 +40,7 @@ import sys
 import tempfile
 
 # Import input() explicitly to make the mocking of 'git_edit_index.input' in
-# unit tests working.
+# unit tests work.
 from builtins import input
 
 
@@ -161,10 +161,10 @@ def git_status(show_ignored=None):
     individual lines are separated by the null byte.
     """
     # Arguments --porcelain and -z are needed to make the output
-    # parsing-friendly. They (1) cause paths to be shown relatively from
-    # the repository's root (thus disregarding user's preferences), (2) use
+    # parsing-friendly. They (1) cause paths to be shown relative to
+    # the repository's root (thus disregarding the user's preferences), (2) use
     # the null byte to separate lines instead of LF, and (3) prevent
-    # formatting of special characters. See `main git-status` for more
+    # formatting of special characters. See `man git-status` for more
     # details.
     cmd = ['git', 'status', '--porcelain', '-z']
     if show_ignored is not None:
@@ -245,7 +245,7 @@ def reflect_index_change(orig_entry, new_entry):
         perform_git_action('reset', new_entry.file)
     elif new_entry.status == '?':
         perform_git_action(['rm', '--cached'], new_entry.file)
-    # 'P' is a custom status that is not present in git. It signalizes that
+    # 'P' is a custom status that is not present in git. It signals that
     # add/reset with --patch should be used.
     elif new_entry.status == 'P':
         # Do not ignore stdout because --patch needs it to print the hunks.
@@ -263,7 +263,7 @@ def full_path_to(file):
 
 
 def remove(file):
-    """Removes the given file, symlink, or directory from the filesytem."""
+    """Removes the given file, symlink, or directory from the filesystem."""
     file = full_path_to(file)
     if os.path.islink(file) or os.path.isfile(file):
         os.remove(file)

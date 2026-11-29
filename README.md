@@ -37,7 +37,7 @@ guaranteed.
 
 ## Installation
 
-Either install the script from [Python Package
+Either install the script from the [Python Package
 Index](https://pypi.python.org/pypi/git-edit-index) (PyPI) with
 [uv](https://docs.astral.sh/uv/):
 
@@ -50,7 +50,7 @@ or with [pip](https://pip.pypa.io/):
 or install it manually by performing the following two steps:
 * Put the
   [`git-edit-index`](https://raw.githubusercontent.com/s3rvac/git-edit-index/master/git-edit-index)
-  script to a directory that is in your `$PATH`.
+  script into a directory that is in your `$PATH`.
 * Ensure that the script is executable (`chmod a+x git-edit-index`).
 
 ## Usage
@@ -68,7 +68,7 @@ can stage or unstage files from the index simply by changing their status:
   FILE` instead.
 * To add an untracked file, change its status from `?` to `A`. This runs `git
   add FILE`.
-* To stop tracking of a file, change its status to `?`. This runs `git rm
+* To stop tracking a file, change its status to `?`. This runs `git rm
   --cached FILE`.
 * To add an ignored file, change its status from `!` to `A`. This runs `git add
   -f FILE`.
@@ -79,10 +79,10 @@ can stage or unstage files from the index simply by changing their status:
   `git reset FILE`).
 
 The status is case-insensitive, e.g. both `A` and `a` stage the given file
-(lower-case letters are easier to type).
+(lowercase letters are easier to type).
 
-As with `git status`, ignored files aren't being shown by default,
-instead the flag `--ignored` has to be set.
+As with `git status`, ignored files are not shown by default; to show them,
+pass `--ignored`.
 
 ## Selecting an Editor
 
@@ -98,12 +98,12 @@ your shell:
     export EDITOR="gvim -f"
 
 See the VARIABLES section in the [manual pages for
-`git-var`](http://git-scm.com/docs/git-var) for the used order of preference.
+`git-var`](http://git-scm.com/docs/git-var) for the order of preference used.
 
 ## Using an Alias
 
-Of course, instead of typing `git edit-index`, you can setup a [git
-alias](https://git-scm.com/book/tr/v2/Git-Basics-Git-Aliases):
+Of course, instead of typing `git edit-index`, you can set up a [git
+alias](https://git-scm.com/book/en/v2/Git-Basics-Git-Aliases):
 
     git config --global alias.ei edit-index
 
@@ -117,12 +117,12 @@ system](https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration).
 
 ### git-edit-index.onEmptyBuffer [ask|act|nothing]
 
-What should be done when the editor buffer is empty (i.e. all lines were
+What should be done when the editor buffer is empty (i.e., all lines were
 deleted). Possible values:
-* `ask`: Ask the user by showing him or her a `y/N` prompt. This is the default
+* `ask`: Ask the user by showing them a `y/N` prompt. This is the default
   behavior of the command since version `0.5`.
 * `act`: Reflect the changes, without asking. This was the default behavior of
-  the command until version `0.5`.
+  the command before version `0.5`.
 * `nothing`: Do not reflect any changes, without asking. This corresponds to
   the default behavior of many other Git commands.
 
