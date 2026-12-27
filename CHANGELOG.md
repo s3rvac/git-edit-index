@@ -2,6 +2,9 @@
 
 ## dev
 
+* FEA: Added support for partially staged files (status `MM`,
+  [#8](https://github.com/s3rvac/git-edit-index/issues/8)).
+
 ## 0.8 (2026-11-28)
 
 * DEL: Dropped support for Python 2.7 as [it is

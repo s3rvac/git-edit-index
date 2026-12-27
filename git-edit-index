@@ -61,11 +61,11 @@ class Index(list):
         return NoIndexEntry(file)
 
     @classmethod
-    def from_text(cls, text, line_sep='\n'):
+    def from_text(cls, text, line_sep='\n', *, editor_files=()):
         """Creates an index from the given text."""
         index = cls()
         for line in text.split(line_sep):
-            entry = IndexEntry.from_line(line)
+            entry = IndexEntry.from_line(line, editor_files=editor_files)
             if entry is not None:
                 index.append(entry)
         return index
@@ -89,7 +89,7 @@ class IndexEntry(object):
         self.file = file
 
     @classmethod
-    def from_line(cls, line):
+    def from_line(cls, line, *, editor_files=()):
         """Returns an index entry from the given line of text."""
         # Format (the spaces before and after 'M' are relevant, see `man
         # git-status` for more info):
@@ -98,6 +98,7 @@ class IndexEntry(object):
         #     ----------------------------------------
         #     M  FILE    | A FILE     | added file
         #      M FILE    | M FILE     | modified file
+        #     MM FILE    | MM FILE    | partially staged file
         #      D FILE    | D FILE     | deleted file
         #     ?? FILE    | ? FILE     | untracked file
         #     !! FILE    | ! FILE     | ignored file
@@ -112,9 +113,16 @@ class IndexEntry(object):
             return None
 
         status, file = m.groups()
+        # In Git's output, "M  file" means a staged file named "file".
+        # In the editor it can also mean unstaging " file" by changing MM
+        # to M. Prefer the exact name we wrote to the editor in that case.
+        if line[1:3] == '  ' and line[2:] in editor_files:
+            status, file = line[:2], line[2:]
         status = status.upper()
         if re.match(r'(M  |A)', status):
             return cls('A', file)
+        elif status == 'MM ':
+            return cls('MM', file)
         elif re.match(r'( M|M)', status):
             return cls('M', file)
         elif re.match(r'( D|D)', status):
@@ -189,7 +197,7 @@ def edit_index(index):
             f.write(str(index))
         subprocess.call(editor_cmd() + [tmp_path])
         with open(tmp_path, mode='r') as f:
-            return Index.from_text(f.read(), line_sep='\n')
+            return Index.from_text(f.read(), editor_files={entry.file for entry in index})
     finally:
         os.remove(tmp_path)
 
@@ -235,7 +243,8 @@ def reflect_index_change(orig_entry, new_entry):
             # which case the checkout would result in an error ('error:
             # pathspec X did not match any file(s) known to git').
             perform_git_action('checkout', orig_entry.file, ignore_stderr=True)
-        elif orig_entry.status in ['D', 'M']:
+        elif orig_entry.status in ['D', 'M', 'MM']:
+            # For MM, restore only the working copy, keeping the staged hunks.
             perform_git_action('checkout', orig_entry.file)
         elif orig_entry.status in ['?', '!']:
             remove(orig_entry.file)
@@ -251,7 +260,7 @@ def reflect_index_change(orig_entry, new_entry):
         # Do not ignore stdout because --patch needs it to print the hunks.
         if orig_entry.status == 'A':
             perform_git_action(['reset', '--patch'], new_entry.file, ignore_stdout=False)
-        elif orig_entry.status in ['D', 'M']:
+        elif orig_entry.status in ['D', 'M', 'MM']:
             perform_git_action(['add', '--patch'], new_entry.file, ignore_stdout=False)
 
 

@@ -157,6 +157,14 @@ class IndexEntryTests(unittest.TestCase):
         self.assertEqual(entry.status, 'M')
         self.assertEqual(entry.file, 'file.txt')
 
+    def test_partially_staged_file_survives_editing_the_index(self):
+        index = Index.from_text('MM some file.txt\0', line_sep='\0')
+
+        self.assertEqual(str(index), 'MM some file.txt\n')
+        entry = Index.from_text('mm some file.txt\n')[0]
+        self.assertEqual(entry.status, 'MM')
+        self.assertEqual(entry.file, 'some file.txt')
+
     def test_from_line_returns_correct_entry_for_deleted_file_git_format(self):
         entry = IndexEntry.from_line(' D file.txt')
 
@@ -333,6 +341,19 @@ class EditIndexTests(unittest.TestCase, WithPatching):
         tmp_f2.read.assert_called_once_with()
         self.os.remove.assert_called_once_with(tmp_path)
 
+    def test_unstaging_preserves_a_leading_space_in_the_filename(self):
+        index = Index.from_text('MM  file.txt\0M  file.txt\0', line_sep='\0')
+        self.editor_cmd.return_value = ['vim']
+        self.tempfile.mkstemp.return_value = 123, 'git-edit-index-temp'
+        self.open.return_value.__enter__.return_value.read.return_value = (
+            'M  file.txt\nA file.txt\n'
+        )
+
+        new_index = edit_index(index)
+
+        self.assertEqual(new_index.entry_for(' file.txt').status, 'M')
+        self.assertEqual(new_index.entry_for('file.txt').status, 'A')
+
 
 class EditorCmdTests(unittest.TestCase, WithPatching):
     """Tests for editor_cmd()."""
@@ -429,6 +450,43 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
         reflect_index_change(orig_entry, new_entry)
 
         self.perform_git_action.assert_called_once_with(['add', '-f'], 'file.txt')
+
+    def test_leaving_partially_staged_file_unchanged_does_nothing(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text(str(index)))
+
+        self.perform_git_action.assert_not_called()
+
+    def test_partially_staged_file_can_be_fully_staged(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('A file.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(['add', '-f'], 'file.txt')
+
+    def test_partially_staged_file_can_be_unstaged(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('M file.txt\n'))
+
+        self.perform_git_action.assert_called_once_with('reset', 'file.txt')
+
+    def test_partially_staged_file_can_have_more_hunks_added(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('P file.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(
+            ['add', '--patch'], 'file.txt', ignore_stdout=False
+        )
+
+    def test_removing_partially_staged_entry_keeps_staged_changes(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index())
+
+        self.perform_git_action.assert_called_once_with('checkout', 'file.txt')
 
     def test_performs_correct_action_when_modified_file_is_to_be_partially_added(self):
         orig_entry = IndexEntry('M', 'file.txt')
