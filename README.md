@@ -63,6 +63,9 @@ can stage or unstage files from the index simply by changing their status:
   `git add -p FILE` instead.
 * To unstage a modified file, change its status from `A` to `M`. This runs `git
   reset FILE`.
+* A file with both staged and unstaged modifications appears as `MM`. Change
+  it to `A` to stage the rest, `M` to unstage everything, or `P` to select
+  more hunks with `git add -p`. Leaving `MM` unchanged keeps the split.
 * To unstage a deleted file, change its status from `A` to `D`. This also runs
   `git reset FILE`. If you use `P` instead of `D`, it will run `git reset -p
   FILE` instead.
@@ -74,9 +77,9 @@ can stage or unstage files from the index simply by changing their status:
   -f FILE`.
 * To delete an untracked or ignored file, remove the line with the file. This
   deletes the file by using the operating system's file-deletion facilities.
-* To revert changes done to a file since the last commit, remove the line with
-  the file. This runs `git checkout FILE` (if the file is staged, it first runs
-  `git reset FILE`).
+* To discard changes to a tracked file, remove its line. This runs
+  `git checkout FILE`. For `A`, it first runs `git reset FILE`. For `MM`,
+  it discards only the unstaged changes and keeps the staged version.
 
 The status is case-insensitive, e.g. both `A` and `a` stage the given file
 (lowercase letters are easier to type).
@@ -135,16 +138,15 @@ Default: **ask**.
   * `A`: Added file (staged).
   * `D`: Deleted file (not staged).
   * `M`: Modified file (not staged).
+  * `MM`: Modified file with both staged and unstaged changes.
   * `?`: Untracked file.
   * `!`: Ignored file.
 
 * Working with files having merge conflicts (status `U`,
   [#5](https://github.com/s3rvac/git-edit-index/issues/5)), renamed files
-  (status `R`, [#6](https://github.com/s3rvac/git-edit-index/issues/6)), copied
-  files (status `C`, [#7](https://github.com/s3rvac/git-edit-index/issues/7)),
-  and partially staged files (status `MM`,
-  [#8](https://github.com/s3rvac/git-edit-index/issues/8)) is currently not
-  supported.
+  (status `R`, [#6](https://github.com/s3rvac/git-edit-index/issues/6)), and
+  copied files (status `C`, [#7](https://github.com/s3rvac/git-edit-index/issues/7))
+  is currently not supported.
 
 ## Development
 
