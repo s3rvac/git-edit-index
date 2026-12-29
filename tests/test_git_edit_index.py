@@ -188,6 +188,12 @@ class IndexEntryTests(unittest.TestCase):
                 self.assertEqual(entry.status, 'RM')
                 self.assertEqual(entry.file, 'new.txt')
 
+    def test_from_line_returns_correct_entry_for_staged_deleted_file_git_format(self):
+        entry = IndexEntry.from_line('D  file.txt')
+
+        self.assertEqual(entry.status, 'A')
+        self.assertEqual(entry.file, 'file.txt')
+
     def test_from_line_returns_correct_entry_for_deleted_file_git_format(self):
         entry = IndexEntry.from_line(' D file.txt')
 

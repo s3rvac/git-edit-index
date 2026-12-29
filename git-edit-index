@@ -129,7 +129,7 @@ class IndexEntry(object):
         if line[1:3] == '  ' and line[2:] in editor_files:
             status, file = line[:2], line[2:]
         status = status.upper()
-        if re.match(r'(M  |A)', status):
+        if re.match(r'(M  |D  |A)', status):
             return cls('A', file)
         elif status == 'MM ':
             return cls('MM', file)
