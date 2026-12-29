@@ -149,11 +149,8 @@ Default: **ask**.
   * `?`: Untracked file.
   * `!`: Ignored file.
 
-* Working with files having merge conflicts (status `U`,
-  [#5](https://github.com/s3rvac/git-edit-index/issues/5)), plain renames
-  (status `R`, [#6](https://github.com/s3rvac/git-edit-index/issues/6)), and
-  copied files (status `C`, [#7](https://github.com/s3rvac/git-edit-index/issues/7))
-  is currently not supported.
+* Working with files having merge conflicts (status `U`), plain renames (status
+  `R`), and copied files (status `C`) is currently not supported.
 
 ## Development
 
