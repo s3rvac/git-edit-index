@@ -20,9 +20,10 @@ A another/path/to/file2
 M yet/another/path/to/file3
 ```
 
-The supported statuses are `M`, `MM`, `A`, `D`, `?`, `!`, and `P`. You can stage
+The supported statuses are `M`, `MM`, `RM`, `A`, `D`, `?`, `!`, and `P`. You can stage
 files, unstage them, delete them, or revert changes. A file with both staged
-and unstaged modifications is shown as `MM`.
+and unstaged modifications is shown as `MM`. A staged rename with further
+edits is shown as `RM` followed by the new name.
 
 See the [project's homepage](https://github.com/s3rvac/git-edit-index) for more
 information.

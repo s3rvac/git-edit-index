@@ -2,6 +2,8 @@
 
 ## dev
 
+* FEA: Added support for staged renames with unstaged edits (status `RM`,
+  [#11](https://github.com/s3rvac/git-edit-index/issues/11)).
 * FEA: Added support for partially staged files (status `MM`,
   [#8](https://github.com/s3rvac/git-edit-index/issues/8)).
 
