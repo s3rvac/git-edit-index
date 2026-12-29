@@ -66,6 +66,10 @@ can stage or unstage files from the index simply by changing their status:
 * A file with both staged and unstaged modifications appears as `MM`. Change
   it to `A` to stage the rest, `M` to unstage everything, or `P` to select
   more hunks with `git add -p`. Leaving `MM` unchanged keeps the split.
+* A staged rename with further edits appears as `RM` followed by the new
+  name. Use `A` or `P` to stage all or some of those edits. Changing `RM`
+  to `M` unstages both paths, leaving the old file deleted and the new
+  file untracked in the working tree.
 * To unstage a deleted file, change its status from `A` to `D`. This also runs
   `git reset FILE`. If you use `P` instead of `D`, it will run `git reset -p
   FILE` instead.
@@ -78,7 +82,7 @@ can stage or unstage files from the index simply by changing their status:
 * To delete an untracked or ignored file, remove the line with the file. This
   deletes the file by using the operating system's file-deletion facilities.
 * To discard changes to a tracked file, remove its line. This runs
-  `git checkout FILE`. For `A`, it first runs `git reset FILE`. For `MM`,
+  `git checkout FILE`. For `A`, it first runs `git reset FILE`. For `MM` or `RM`,
   it discards only the unstaged changes and keeps the staged version.
 
 The status is case-insensitive, e.g. both `A` and `a` stage the given file
@@ -139,11 +143,12 @@ Default: **ask**.
   * `D`: Deleted file (not staged).
   * `M`: Modified file (not staged).
   * `MM`: Modified file with both staged and unstaged changes.
+  * `RM`: Renamed file with unstaged modifications.
   * `?`: Untracked file.
   * `!`: Ignored file.
 
 * Working with files having merge conflicts (status `U`,
-  [#5](https://github.com/s3rvac/git-edit-index/issues/5)), renamed files
+  [#5](https://github.com/s3rvac/git-edit-index/issues/5)), plain renames
   (status `R`, [#6](https://github.com/s3rvac/git-edit-index/issues/6)), and
   copied files (status `C`, [#7](https://github.com/s3rvac/git-edit-index/issues/7))
   is currently not supported.

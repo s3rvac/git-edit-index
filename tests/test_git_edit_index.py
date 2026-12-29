@@ -86,6 +86,15 @@ class IndexTests(unittest.TestCase):
 
         self.assertEqual(len(index), 0)
 
+    def test_rename_and_copy_sources_are_not_status_lines(self):
+        index = Index.from_text(
+            'RM new name\0M old name\0R  renamed\0?? source\0C  copy\0A file\0 M last\0',
+            line_sep='\0',
+        )
+
+        self.assertEqual(str(index), 'RM new name\nM last\n')
+        self.assertEqual(index[0].original_file, 'M old name')
+
     def test_from_text_returns_correct_index_when_there_are_lines(self):
         index = Index.from_text('M file1.txt\n? file2.txt\n! file3.txt\n')
 
@@ -488,6 +497,43 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
 
         self.perform_git_action.assert_called_once_with('checkout', 'file.txt')
 
+    def test_leaving_modified_rename_unchanged_does_nothing(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text(str(index)))
+
+        self.perform_git_action.assert_not_called()
+
+    def test_modified_rename_can_be_staged(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('A new.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(['add', '-f'], 'new.txt')
+
+    def test_modified_rename_can_be_unstaged(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('M new.txt\n'))
+
+        self.perform_git_action.assert_called_once_with('reset', 'old.txt', 'new.txt')
+
+    def test_modified_rename_can_have_more_hunks_added(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('P new.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(
+            ['add', '--patch'], 'new.txt', ignore_stdout=False
+        )
+
+    def test_removing_modified_rename_discards_only_unstaged_changes(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index())
+
+        self.perform_git_action.assert_called_once_with('checkout', 'new.txt')
+
     def test_performs_correct_action_when_modified_file_is_to_be_partially_added(self):
         orig_entry = IndexEntry('M', 'file.txt')
         new_entry = IndexEntry('P', 'file.txt')
@@ -661,6 +707,23 @@ class PerformGitActionTests(unittest.TestCase, WithPatching):
 
         self.subprocess.call.assert_called_once_with(
             ['git', 'rm', '--cached', '--', os.path.join('/', 'file.txt')],
+            stdout=self.subprocess.PIPE,
+            stderr=None,
+        )
+
+    def test_passes_both_paths_to_a_single_reset(self):
+        self.repository_path.return_value = '/'
+
+        perform_git_action('reset', 'old name', 'new name')
+
+        self.subprocess.call.assert_called_once_with(
+            [
+                'git',
+                'reset',
+                '--',
+                os.path.join('/', 'old name'),
+                os.path.join('/', 'new name'),
+            ],
             stdout=self.subprocess.PIPE,
             stderr=None,
         )

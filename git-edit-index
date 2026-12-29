@@ -64,9 +64,17 @@ class Index(list):
     def from_text(cls, text, line_sep='\n', *, editor_files=()):
         """Creates an index from the given text."""
         index = cls()
-        for line in text.split(line_sep):
+        lines = iter(text.split(line_sep))
+        for line in lines:
+            # With --porcelain -z, renames and copies put the destination
+            # first, followed by a separate source path. Consume both even
+            # for unsupported statuses: a path can look like a status line.
+            original_file = None
+            if line_sep == '\0' and ('R' in line[:2] or 'C' in line[:2]):
+                original_file = next(lines, None)
             entry = IndexEntry.from_line(line, editor_files=editor_files)
             if entry is not None:
+                entry.original_file = original_file
                 index.append(entry)
         return index
 
@@ -87,6 +95,7 @@ class IndexEntry(object):
     def __init__(self, status, file):
         self.status = status
         self.file = file
+        self.original_file = None
 
     @classmethod
     def from_line(cls, line, *, editor_files=()):
@@ -99,6 +108,7 @@ class IndexEntry(object):
         #     M  FILE    | A FILE     | added file
         #      M FILE    | M FILE     | modified file
         #     MM FILE    | MM FILE    | partially staged file
+        #     RM FILE    | RM FILE    | staged rename with unstaged changes
         #      D FILE    | D FILE     | deleted file
         #     ?? FILE    | ? FILE     | untracked file
         #     !! FILE    | ! FILE     | ignored file
@@ -123,6 +133,8 @@ class IndexEntry(object):
             return cls('A', file)
         elif status == 'MM ':
             return cls('MM', file)
+        elif status == 'RM ':
+            return cls('RM', file)
         elif re.match(r'( M|M)', status):
             return cls('M', file)
         elif re.match(r'( D|D)', status):
@@ -243,15 +255,19 @@ def reflect_index_change(orig_entry, new_entry):
             # which case the checkout would result in an error ('error:
             # pathspec X did not match any file(s) known to git').
             perform_git_action('checkout', orig_entry.file, ignore_stderr=True)
-        elif orig_entry.status in ['D', 'M', 'MM']:
-            # For MM, restore only the working copy, keeping the staged hunks.
+        elif orig_entry.status in ['D', 'M', 'MM', 'RM']:
+            # For MM and RM, keep the staged hunks or rename intact.
             perform_git_action('checkout', orig_entry.file)
         elif orig_entry.status in ['?', '!']:
             remove(orig_entry.file)
     elif new_entry.status == 'A':
         perform_git_action(['add', '-f'], new_entry.file)
     elif new_entry.status in ['D', 'M']:
-        perform_git_action('reset', new_entry.file)
+        if orig_entry.original_file:
+            # Resetting only the destination leaves a staged deletion.
+            perform_git_action('reset', orig_entry.original_file, new_entry.file)
+        else:
+            perform_git_action('reset', new_entry.file)
     elif new_entry.status == '?':
         perform_git_action(['rm', '--cached'], new_entry.file)
     # 'P' is a custom status that is not present in git. It signals that
@@ -260,7 +276,7 @@ def reflect_index_change(orig_entry, new_entry):
         # Do not ignore stdout because --patch needs it to print the hunks.
         if orig_entry.status == 'A':
             perform_git_action(['reset', '--patch'], new_entry.file, ignore_stdout=False)
-        elif orig_entry.status in ['D', 'M', 'MM']:
+        elif orig_entry.status in ['D', 'M', 'MM', 'RM']:
             perform_git_action(['add', '--patch'], new_entry.file, ignore_stdout=False)
 
 
@@ -280,13 +296,16 @@ def remove(file):
         shutil.rmtree(file)
 
 
-def perform_git_action(action, file, ignore_stdout=True, ignore_stderr=False):
-    """Performs the given git action over the given file."""
+def perform_git_action(
+    action, file, *other_files, ignore_stdout=True, ignore_stderr=False
+):
+    """Performs the given git action over the given files."""
     if isinstance(action, str):
         action = [action]
+    paths = [full_path_to(path) for path in (file, *other_files)]
     # '--' prevents confusion when the file looks like a branch or tag.
     subprocess.call(
-        ['git'] + action + ['--', full_path_to(file)],
+        ['git'] + action + ['--'] + paths,
         stdout=subprocess.PIPE if ignore_stdout else None,
         stderr=subprocess.PIPE if ignore_stderr else None,
     )
