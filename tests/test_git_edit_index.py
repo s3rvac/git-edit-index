@@ -562,6 +562,24 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
 
         self.perform_git_action.assert_called_once_with('reset', 'old.txt', 'new.txt')
 
+    def test_partially_staged_file_can_be_untracked(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('? file.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(
+            ['rm', '--cached', '-f'], 'file.txt'
+        )
+
+    def test_modified_rename_can_be_untracked(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('? new.txt\n'))
+
+        self.perform_git_action.assert_called_once_with(
+            ['rm', '--cached', '-f'], 'new.txt'
+        )
+
     def test_does_nothing_when_status_is_changed_to_status_that_cannot_be_applied(
         self,
     ):

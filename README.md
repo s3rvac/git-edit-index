@@ -76,7 +76,9 @@ can stage or unstage files from the index simply by changing their status:
 * To add an untracked file, change its status from `?` to `A`. This runs `git
   add FILE`.
 * To stop tracking a file, change its status to `?`. This runs `git rm
-  --cached FILE`.
+  --cached FILE`. For `MM` or `RM`, it runs `git rm --cached -f FILE`, which
+  drops the staged changes from the index but keeps the file in the working
+  tree. For `RM`, the old file stays staged as deleted.
 * To add an ignored file, change its status from `!` to `A`. This runs `git add
   -f FILE`.
 * To delete an untracked or ignored file, remove the line with the file. This

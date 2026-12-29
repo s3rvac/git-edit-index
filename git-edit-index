@@ -269,7 +269,13 @@ def reflect_index_change(orig_entry, new_entry):
         else:
             perform_git_action('reset', new_entry.file)
     elif new_entry.status == '?':
-        perform_git_action(['rm', '--cached'], new_entry.file)
+        if orig_entry.status in ['MM', 'RM']:
+            # Git refuses to untrack a file whose staged content differs from
+            # both HEAD and the working tree. The working tree is kept, so
+            # force it. For RM, the old path stays staged as deleted.
+            perform_git_action(['rm', '--cached', '-f'], new_entry.file)
+        else:
+            perform_git_action(['rm', '--cached'], new_entry.file)
     # 'P' is a custom status that is not present in git. It signals that
     # add/reset with --patch should be used.
     elif new_entry.status == 'P':
