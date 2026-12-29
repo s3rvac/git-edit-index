@@ -64,12 +64,12 @@ can stage or unstage files from the index simply by changing their status:
 * To unstage a modified file, change its status from `A` to `M`. This runs `git
   reset FILE`.
 * A file with both staged and unstaged modifications appears as `MM`. Change
-  it to `A` to stage the rest, `M` to unstage everything, or `P` to select
-  more hunks with `git add -p`. Leaving `MM` unchanged keeps the split.
+  it to `A` to stage the rest, `M` or `D` to unstage everything, or `P` to
+  select more hunks with `git add -p`. Leaving `MM` unchanged keeps the split.
 * A staged rename with further edits appears as `RM` followed by the new
   name. Use `A` or `P` to stage all or some of those edits. Changing `RM`
-  to `M` unstages both paths, leaving the old file deleted and the new
-  file untracked in the working tree.
+  to `M` or `D` unstages both paths, leaving the old file deleted and the
+  new file untracked in the working tree.
 * To unstage a deleted file, change its status from `A` to `D`. This also runs
   `git reset FILE`. If you use `P` instead of `D`, it will run `git reset -p
   FILE` instead.
