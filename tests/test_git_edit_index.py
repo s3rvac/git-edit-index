@@ -95,6 +95,12 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(str(index), 'RM new name\nM last\n')
         self.assertEqual(index[0].original_file, 'M old name')
 
+    def test_rename_without_source_at_end_of_text_has_no_original_file(self):
+        index = Index.from_text('RM new.txt', line_sep='\0')
+
+        self.assertEqual(str(index), 'RM new.txt\n')
+        self.assertIsNone(index[0].original_file)
+
     def test_from_text_returns_correct_index_when_there_are_lines(self):
         index = Index.from_text('M file1.txt\n? file2.txt\n! file3.txt\n')
 
@@ -173,6 +179,14 @@ class IndexEntryTests(unittest.TestCase):
         entry = Index.from_text('mm some file.txt\n')[0]
         self.assertEqual(entry.status, 'MM')
         self.assertEqual(entry.file, 'some file.txt')
+
+    def test_from_line_returns_correct_entry_for_modified_rename(self):
+        for line in ['RM new.txt', 'rm new.txt']:
+            with self.subTest(line=line):
+                entry = IndexEntry.from_line(line)
+
+                self.assertEqual(entry.status, 'RM')
+                self.assertEqual(entry.file, 'new.txt')
 
     def test_from_line_returns_correct_entry_for_deleted_file_git_format(self):
         entry = IndexEntry.from_line(' D file.txt')
@@ -533,6 +547,55 @@ class ReflectIndexChangeTests(unittest.TestCase, WithPatching):
         reflect_index_changes(index, Index())
 
         self.perform_git_action.assert_called_once_with('checkout', 'new.txt')
+
+    def test_partially_staged_file_can_be_unstaged_via_deleted_status(self):
+        index = Index.from_text('MM file.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('D file.txt\n'))
+
+        self.perform_git_action.assert_called_once_with('reset', 'file.txt')
+
+    def test_modified_rename_can_be_unstaged_via_deleted_status(self):
+        index = Index.from_text('RM new.txt\0old.txt\0', line_sep='\0')
+
+        reflect_index_changes(index, Index.from_text('D new.txt\n'))
+
+        self.perform_git_action.assert_called_once_with('reset', 'old.txt', 'new.txt')
+
+    def test_does_nothing_when_status_is_changed_to_status_that_cannot_be_applied(
+        self,
+    ):
+        for new_status in ['MM', 'RM', '!']:
+            with self.subTest(new_status=new_status):
+                self.perform_git_action.reset_mock()
+                orig_entry = IndexEntry('M', 'file.txt')
+                new_entry = IndexEntry(new_status, 'file.txt')
+
+                reflect_index_change(orig_entry, new_entry)
+
+                self.perform_git_action.assert_not_called()
+                self.remove.assert_not_called()
+
+    def test_does_nothing_when_untracked_or_ignored_file_is_to_be_partially_added(
+        self,
+    ):
+        for orig_status in ['?', '!']:
+            with self.subTest(orig_status=orig_status):
+                orig_entry = IndexEntry(orig_status, 'file.txt')
+                new_entry = IndexEntry('P', 'file.txt')
+
+                reflect_index_change(orig_entry, new_entry)
+
+                self.perform_git_action.assert_not_called()
+
+    def test_does_nothing_when_entry_with_unknown_status_is_removed(self):
+        orig_entry = IndexEntry('P', 'file.txt')
+        new_entry = NoIndexEntry('file.txt')
+
+        reflect_index_change(orig_entry, new_entry)
+
+        self.perform_git_action.assert_not_called()
+        self.remove.assert_not_called()
 
     def test_performs_correct_action_when_modified_file_is_to_be_partially_added(self):
         orig_entry = IndexEntry('M', 'file.txt')
