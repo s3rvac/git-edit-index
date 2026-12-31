@@ -384,6 +384,9 @@ class EditorCmdTests(unittest.TestCase, WithPatching):
     def setUp(self):
         super(EditorCmdTests, self).setUp()
 
+        self.stderr = StringIO()
+        self.patch('sys.stderr', self.stderr)
+
         self.subprocess = mock.Mock()
         self.patch('git_edit_index.subprocess', self.subprocess)
 
@@ -397,6 +400,74 @@ class EditorCmdTests(unittest.TestCase, WithPatching):
             ['git', 'var', 'GIT_EDITOR'], universal_newlines=True
         )
         self.assertEqual(cmd, CMD)
+
+    def test_properly_splits_git_editor_when_containing_quoted_path(self):
+        self.subprocess.check_output.return_value = '"/path with spaces/editor" --wait\n'
+
+        cmd = editor_cmd()
+
+        self.subprocess.check_output.assert_called_once_with(
+            ['git', 'var', 'GIT_EDITOR'], universal_newlines=True
+        )
+        self.assertEqual(cmd, ['/path with spaces/editor', '--wait'])
+
+    def test_properly_splits_git_editor_when_containing_single_quoted_path(self):
+        self.subprocess.check_output.return_value = "'/path with spaces/editor' -f\n"
+
+        cmd = editor_cmd()
+
+        self.assertEqual(cmd, ['/path with spaces/editor', '-f'])
+
+    def test_properly_splits_git_editor_when_containing_escaped_spaces(self):
+        self.subprocess.check_output.return_value = '/path\\ with\\ spaces/editor -w\n'
+
+        cmd = editor_cmd()
+
+        self.assertEqual(cmd, ['/path with spaces/editor', '-w'])
+
+    def test_properly_splits_git_editor_when_containing_quoted_argument(self):
+        self.subprocess.check_output.return_value = "vim -c 'set ft=git'\n"
+
+        cmd = editor_cmd()
+
+        self.assertEqual(cmd, ['vim', '-c', 'set ft=git'])
+
+    def test_keeps_backslashes_in_single_quoted_windows_path(self):
+        self.subprocess.check_output.return_value = "'C:\\Windows\\notepad.exe'\n"
+
+        cmd = editor_cmd()
+
+        self.assertEqual(cmd, ['C:\\Windows\\notepad.exe'])
+
+    def test_keeps_backslashes_in_double_quoted_windows_path(self):
+        self.subprocess.check_output.return_value = (
+            '"C:\\Program Files\\Notepad++\\notepad++.exe" -multiInst\n'
+        )
+
+        cmd = editor_cmd()
+
+        self.assertEqual(
+            cmd, ['C:\\Program Files\\Notepad++\\notepad++.exe', '-multiInst']
+        )
+
+    def test_does_not_treat_hash_as_comment(self):
+        self.subprocess.check_output.return_value = '/opt/c#/editor --flag=#1\n'
+
+        cmd = editor_cmd()
+
+        self.assertEqual(cmd, ['/opt/c#/editor', '--flag=#1'])
+
+    def test_prints_error_and_exits_when_git_editor_contains_unclosed_quote(self):
+        self.subprocess.check_output.return_value = "/home/o'brien/editor\n"
+
+        with self.assertRaises(SystemExit) as cm:
+            editor_cmd()
+
+        self.assertEqual(cm.exception.code, 1)
+        self.assertEqual(
+            self.stderr.getvalue(),
+            "error: cannot parse editor /home/o'brien/editor: No closing quotation\n",
+        )
 
 
 class ReflectIndexChangesTests(unittest.TestCase, WithPatching):

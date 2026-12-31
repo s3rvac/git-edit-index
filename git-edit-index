@@ -34,6 +34,7 @@
 import argparse
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -219,9 +220,18 @@ def editor_cmd():
     editor = subprocess.check_output(
         ['git', 'var', 'GIT_EDITOR'], universal_newlines=True
     )
-    # The editor may include parameters (such as 'gvim -f'), so split it to
-    # get a complete command.
-    return editor.split()
+    # The editor may include quotes or escaped spaces (e.g. when the path
+    # contains spaces) or parameters (e.g. `gvim -f`), so split it. Use shell
+    # quoting rules because git runs the editor via a shell on all platforms
+    # (including Git for Windows), so the editor command behaves in the same
+    # way as in git. In particular, backslashes in Windows paths have to be
+    # quoted (e.g. `'C:\Windows\notepad.exe'`).
+    try:
+        return shlex.split(editor)
+    except ValueError as ex:
+        # E.g. an unclosed quotation.
+        sys.stderr.write('error: cannot parse editor {}: {}\n'.format(editor.strip(), ex))
+        sys.exit(1)
 
 
 def reflect_index_changes(orig_index, new_index):

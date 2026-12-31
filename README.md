@@ -109,6 +109,17 @@ your shell:
 See the VARIABLES section in the [manual pages for
 `git-var`](http://git-scm.com/docs/git-var) for the order of preference used.
 
+The editor command is split into arguments by using shell quoting rules, just
+like git does. Hence, if the path to the editor contains spaces, either quote
+it or escape the spaces:
+
+    git config --global core.editor "'/path with spaces/editor' --wait"
+    git config --global core.editor "/path\ with\ spaces/editor --wait"
+
+On Windows, quote paths containing backslashes or use forward slashes instead
+(e.g. `'C:\Program Files\Notepad++\notepad++.exe'` or
+`C:/Windows/notepad.exe`).
+
 ## Using an Alias
 
 Of course, instead of typing `git edit-index`, you can set up a [git

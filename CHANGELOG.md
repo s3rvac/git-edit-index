@@ -6,6 +6,13 @@
   [#11](https://github.com/s3rvac/git-edit-index/issues/11)).
 * FEA: Added support for partially staged files (status `MM`,
   [#8](https://github.com/s3rvac/git-edit-index/issues/8)).
+* FIX: Fixed splitting of `GIT_EDITOR` in case it contains quoted or escaped
+  paths with spaces
+  ([#15](https://github.com/s3rvac/git-edit-index/issues/15)). Note that
+  `GIT_EDITOR` is now split by using shell quoting rules (like in git), so
+  unquoted backslashes are treated as escape characters. On Windows, quote
+  paths containing backslashes (e.g. `'C:\Windows\notepad.exe'`) or use forward
+  slashes instead (e.g. `C:/Windows/notepad.exe`).
 
 ## 0.8 (2026-11-28)
 
